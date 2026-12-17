@@ -1,0 +1,1019 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Smart Recharge Pit Filter</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout concept: a field-notebook dashboard. A live cross-section of the pit is the hero;
+   a plain-language status, three sensor cards and simple controls sit beside it. */
+:root{
+  --bg:#E7EFF2; --surface:#F8FBFC; --surface-2:#EAF1F4; --ink:#0E2630; --muted:#526B76;
+  --line:#CBDAE0; --line-strong:#93ADB8;
+  --accent:#0A6B91; --on-accent:#FFFFFF; --accent-soft:#D2E7F0;
+  --ok:#146B45; --ok-soft:#D8EFE3; --warn:#865400; --warn-soft:#FAEBC6; --bad:#B8342B; --bad-soft:#F8D9D5;
+  --led-ok:#2FBF7E; --led-warn:#F2A91F; --led-bad:#EE4B3F;
+  --sky-top:#C5DFEA; --sky-bottom:#E9F3F6; --cloud:#FFFFFF; --cloud-storm:#6F8794; --rain:#2C7FA6;
+  --grass:#6FA46B; --soil:#CDB894; --soil-deep:#B7A07C; --lid:#8E9DA3; --pit-wall:#9AA8AD; --air:#EEF5F7;
+  --pebble:#8E9A9E; --pebble-hi:#B4BEC1; --gravel:#B4AE9F; --gravel-hi:#D2CCBC; --sand:#E4D4A6; --sand-hi:#F3E9C6;
+  --water:#3FA2CC; --silt:#8A6A3C;
+  --roof:#5F7783; --pipe:#7C929B; --board:#13353F; --board-ink:#DDEFF3; --badge:#FFFFFF;
+  --term-bg:#0C1B21; --term-ink:#BFE8D7; --term-dim:#6E9486; --term-warn:#F2B64A; --term-bad:#FF8076;
+  --display:'Bricolage Grotesque','Avenir Next','Segoe UI',system-ui,sans-serif;
+  --body:'Figtree','Segoe UI',system-ui,-apple-system,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0A171C; --surface:#102229; --surface-2:#163039; --ink:#E2EFF3; --muted:#8CA6B0;
+    --line:#223C46; --line-strong:#3F606D;
+    --accent:#55C2E8; --on-accent:#07202B; --accent-soft:#153843;
+    --ok:#4AD39A; --ok-soft:#123A2B; --warn:#F2B64A; --warn-soft:#3A2C0E; --bad:#FF8076; --bad-soft:#44201D;
+    --sky-top:#10303D; --sky-bottom:#1A4352; --cloud:#6A8794; --cloud-storm:#2A3C45; --rain:#7CCBEA;
+    --grass:#3E6B49; --soil:#3A3228; --soil-deep:#2F2920; --lid:#566A72; --pit-wall:#475A62; --air:#14282F;
+    --pebble:#60707A; --pebble-hi:#7F909A; --gravel:#6D695E; --gravel-hi:#8A8678; --sand:#8C7D58; --sand-hi:#A99A74;
+    --water:#3A9BC6; --silt:#B58F55;
+    --roof:#3D5560; --pipe:#587079; --board:#0B2229; --badge:#0F252C;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0A171C; --surface:#102229; --surface-2:#163039; --ink:#E2EFF3; --muted:#8CA6B0;
+  --line:#223C46; --line-strong:#3F606D;
+  --accent:#55C2E8; --on-accent:#07202B; --accent-soft:#153843;
+  --ok:#4AD39A; --ok-soft:#123A2B; --warn:#F2B64A; --warn-soft:#3A2C0E; --bad:#FF8076; --bad-soft:#44201D;
+  --sky-top:#10303D; --sky-bottom:#1A4352; --cloud:#6A8794; --cloud-storm:#2A3C45; --rain:#7CCBEA;
+  --grass:#3E6B49; --soil:#3A3228; --soil-deep:#2F2920; --lid:#566A72; --pit-wall:#475A62; --air:#14282F;
+  --pebble:#60707A; --pebble-hi:#7F909A; --gravel:#6D695E; --gravel-hi:#8A8678; --sand:#8C7D58; --sand-hi:#A99A74;
+  --water:#3A9BC6; --silt:#B58F55;
+  --roof:#3D5560; --pipe:#587079; --board:#0B2229; --badge:#0F252C;
+  color-scheme: dark;
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:var(--body); font-size:15px; line-height:1.5; background:var(--bg); color:var(--ink);
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:18px 48px;
+}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,summary:focus-visible,label:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+.wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- header ---------- */
+.hero{position:relative;overflow:hidden;display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end;justify-content:space-between;
+  padding:20px 18px 18px;border-radius:20px;background:var(--surface);border:1px solid var(--line)}
+.hero::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(104deg,transparent 0 15px,color-mix(in srgb,var(--accent) 9%,transparent) 15px 16px)}
+.hero>*{position:relative}
+.kicker{font:500 .72rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(1.6rem,6vw,2.4rem);line-height:1.05;letter-spacing:-.015em;text-wrap:balance;margin-top:4px}
+.sub{color:var(--muted);max-width:46ch;margin-top:8px}
+.chip-live{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:99px;font-weight:600;font-size:.88rem;
+  background:var(--st-bg);color:var(--st-ink);border:1px solid var(--st-line)}
+.chip-live .dot{width:10px;height:10px;border-radius:50%;background:var(--st-ink)}
+
+.s-ok{--st-bg:var(--ok-soft);--st-ink:var(--ok);--st-line:color-mix(in srgb,var(--ok) 35%,transparent)}
+.s-warn{--st-bg:var(--warn-soft);--st-ink:var(--warn);--st-line:color-mix(in srgb,var(--warn) 40%,transparent)}
+.s-bad{--st-bg:var(--bad-soft);--st-ink:var(--bad);--st-line:color-mix(in srgb,var(--bad) 40%,transparent)}
+
+/* ---------- tabs ---------- */
+.tabs{display:flex;gap:4px;padding:4px;background:var(--surface-2);border:1px solid var(--line);border-radius:99px;width:max-content;max-width:100%;overflow-x:auto}
+.tabs button{border:0;background:transparent;padding:9px 18px;border-radius:99px;font-weight:600;color:var(--muted);white-space:nowrap;min-height:40px}
+.tabs button[aria-selected="true"]{background:var(--accent);color:var(--on-accent)}
+
+/* ---------- cards & basics ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
+.h{font-family:var(--display);font-weight:600;font-size:1.12rem;letter-spacing:-.005em}
+.hint{color:var(--muted);font-size:.88rem;margin-top:2px}
+.pill{display:inline-flex;align-items:center;padding:2px 10px;border-radius:99px;font-size:.75rem;font-weight:600;white-space:nowrap}
+.p-ok{background:var(--ok-soft);color:var(--ok)}
+.p-warn{background:var(--warn-soft);color:var(--warn)}
+.p-bad{background:var(--bad-soft);color:var(--bad)}
+.p-info{background:var(--accent-soft);color:var(--accent)}
+.btn{border:1px solid var(--line-strong);background:var(--surface);border-radius:99px;padding:8px 16px;font-weight:600;font-size:.88rem;min-height:40px}
+.btn:hover{background:var(--accent-soft)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.primary:hover{filter:brightness(1.08);background:var(--accent)}
+.btn[disabled]{opacity:.5;cursor:default}
+.btn[disabled]:hover{background:var(--surface)}
+.btn.small{padding:6px 14px;min-height:36px}
+
+/* ---------- simulator layout ---------- */
+.sim-grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);
+  grid-template-areas:"status" "pit" "sensors" "controls"}
+.a-status{grid-area:status}.a-pit{grid-area:pit}.a-sensors{grid-area:sensors}.a-controls{grid-area:controls}
+@media (min-width:900px){
+  .sim-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"pit status" "pit sensors" "pit controls"}
+  .a-pit{align-self:start;position:sticky;top:12px}
+}
+
+/* status banner */
+.status{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start;padding:14px 16px;border-radius:16px;
+  background:var(--st-bg);border:1px solid var(--st-line)}
+.tl{display:flex;flex-direction:column;gap:6px;padding:8px 7px;border-radius:12px;background:var(--board)}
+.tl i{display:block;width:14px;height:14px;border-radius:50%;background:#2B4852}
+.tl i.on-0{background:var(--led-ok);box-shadow:0 0 10px var(--led-ok)}
+.tl i.on-1{background:var(--led-warn);box-shadow:0 0 10px var(--led-warn)}
+.tl i.on-2{background:var(--led-bad);box-shadow:0 0 10px var(--led-bad)}
+.eyebrow{font:500 .7rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.status h2{font-family:var(--display);font-weight:800;font-size:1.3rem;line-height:1.15;color:var(--st-ink);margin-top:2px;text-wrap:balance}
+.status p{margin-top:4px}
+.mini{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.mini span{font:500 .75rem var(--mono);padding:3px 9px;border-radius:8px;background:color-mix(in srgb,var(--surface) 70%,transparent);border:1px solid var(--st-line);color:var(--ink)}
+
+/* pit diagram */
+.pit-card svg{display:block;width:100%;height:auto;margin-top:10px;border-radius:12px;max-width:560px;margin-inline:auto}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.stat{background:var(--surface-2);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.stat.wide{grid-column:1/-1;gap:6px}
+.stat .k{font:500 .68rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.stat .v{font-size:.9rem;color:var(--muted)}
+.stat .v b{font:500 1.5rem var(--mono);color:var(--ink);font-variant-numeric:tabular-nums}
+.stat .s{font-size:.78rem;color:var(--muted)}
+.stat-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.stat-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+
+/* SVG parts */
+.f-soil{fill:var(--soil)}.f-grass{fill:var(--grass)}.f-lid{fill:var(--lid)}.f-wall{fill:var(--pit-wall)}.f-air{fill:var(--air)}
+.f-roof{fill:var(--roof)}.f-pipe{fill:var(--pipe)}.f-board{fill:var(--board)}.f-probe{fill:var(--board);stroke:var(--line-strong);stroke-width:.8}
+.f-silt{fill:var(--silt)}.f-base{fill:var(--lid)}
+.st-sky-top{stop-color:var(--sky-top)}.st-sky-bottom{stop-color:var(--sky-bottom)}
+.cloud ellipse{fill:var(--cloud);fill:color-mix(in srgb,var(--cloud-storm) calc(var(--storm,0)*1%),var(--cloud))}
+.water{fill:var(--water);fill:color-mix(in srgb,var(--silt) calc(var(--tint,10)*1%),var(--water));fill-opacity:.9}
+.water-line{stroke:#fff;stroke-opacity:.55;stroke-width:1.4}
+.pipe-line{fill:none;stroke:var(--pipe);stroke-width:7}
+.flow-line{fill:none;stroke:var(--water);stroke-width:3;stroke-dasharray:3 8;animation:flow var(--fd,1s) linear infinite}
+.drop{stroke:var(--rain);stroke-width:1.6;stroke-linecap:round;animation:fall .7s linear infinite}
+.perc path{fill:none;stroke:var(--water);stroke:color-mix(in srgb,var(--silt) calc(var(--tint2,5)*1%),var(--water));stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;animation:perc var(--pd,1.6s) ease-in infinite}
+.tk-w{stroke:var(--warn);stroke-width:2;stroke-dasharray:3 2}
+.tk-a{stroke:var(--bad);stroke-width:2;stroke-dasharray:3 2}
+.leader{stroke:var(--line-strong);stroke-width:1;stroke-dasharray:2 2}
+.badge{fill:var(--badge);stroke:var(--line-strong);stroke-width:1}
+.bt-l{font:600 6.6px var(--body);letter-spacing:.07em;fill:var(--muted)}
+.bt-v{font:500 11px var(--mono);fill:var(--ink)}
+.lbl{font:600 9.5px var(--body);fill:var(--ink);paint-order:stroke;stroke:var(--soil);stroke-width:3;stroke-linejoin:round}
+.lbl-sky{stroke:var(--sky-bottom)}
+.board-t{font:500 10px var(--mono);fill:var(--board-ink)}
+.board-s{font:600 6.6px var(--body);letter-spacing:.06em;fill:var(--board-ink)}
+.led{stroke:rgba(255,255,255,.4);stroke-width:1}
+.wave{fill:none;stroke:var(--board-ink);stroke-width:1.6;stroke-linecap:round;opacity:0}
+.buzz.on .wave{animation:wave .55s ease-in-out infinite alternate}
+.spill{opacity:0;transition:opacity .2s}.spill.on{opacity:1}
+.spill circle{fill:var(--water)}
+.spill.on circle{animation:spillfall .8s ease-in infinite}
+.spill text{font:700 9px var(--body);fill:var(--bad);paint-order:stroke;stroke:var(--sky-bottom);stroke-width:3}
+@keyframes fall{0%{transform:translate(0,0);opacity:0}10%{opacity:.85}100%{transform:translate(-12px,128px);opacity:.85}}
+@keyframes flow{to{stroke-dashoffset:-22}}
+@keyframes perc{0%{transform:translateY(-4px);opacity:0}35%{opacity:1}100%{transform:translateY(16px);opacity:0}}
+@keyframes wave{from{opacity:.15}to{opacity:1}}
+@keyframes spillfall{0%{transform:translateY(0);opacity:1}100%{transform:translateY(12px);opacity:0}}
+
+/* sensors */
+.sensors{display:grid;gap:10px}
+.sensor{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.ico{grid-row:1/3;width:40px;height:40px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}
+.ico svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sensor h3{font-family:var(--display);font-weight:600;font-size:1rem;line-height:1.2}
+.sensor .q{font-size:.8rem;color:var(--muted);line-height:1.3}
+.sensor .val{grid-row:1/3;grid-column:3;text-align:right;line-height:1.1}
+.sensor .val b{font:500 1.6rem var(--mono);font-variant-numeric:tabular-nums}
+.sensor .val span{font:500 .8rem var(--mono);color:var(--muted);margin-left:3px}
+.sensor .val .pill{margin-top:5px}
+.gauge{grid-column:1/-1;position:relative;height:10px;border-radius:99px;background:var(--surface-2);border:1px solid var(--line);margin-top:12px}
+.gauge i{display:block;height:100%;border-radius:inherit;background:var(--accent);width:0;transition:width .25s linear,background .2s}
+.gauge[data-s="0"] i{background:var(--ok)}
+.gauge[data-s="1"] i{background:var(--warn)}
+.gauge[data-s="2"] i{background:var(--bad)}
+.gauge.rain i{background:var(--accent)}
+.gauge u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--warn);text-decoration:none}
+.gauge u.a{background:var(--bad)}
+.cap{grid-column:1/-1;font-size:.78rem;color:var(--muted);margin-top:6px}
+
+/* controls */
+.controls{display:flex;flex-direction:column;gap:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{border:1px solid var(--line-strong);background:var(--surface);border-radius:99px;padding:8px 14px;font-weight:600;font-size:.86rem;min-height:40px}
+.chip:hover{background:var(--accent-soft)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.sc-note{margin-top:8px;font-size:.88rem;color:var(--muted);min-height:2.6em}
+.field{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:baseline}
+.field label{font-weight:600}
+.field output{font:500 .82rem var(--mono);color:var(--muted);text-align:right}
+.field input[type=range]{grid-column:1/-1}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:0;--p:50%}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:linear-gradient(90deg,var(--accent) var(--p),var(--line) var(--p))}
+input[type=range]::-moz-range-track{height:6px;border-radius:99px;background:linear-gradient(90deg,var(--accent) var(--p),var(--line) var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:var(--surface);border:3px solid var(--accent);margin-top:-9px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--surface);border:3px solid var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:99px;overflow:hidden}
+.seg button{border:0;background:var(--surface);padding:8px 14px;font:600 .86rem var(--mono);min-height:40px}
+.seg button+button{border-left:1px solid var(--line-strong)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.limits{border-top:1px solid var(--line);padding-top:12px}
+.limits summary{font-weight:600;cursor:pointer;min-height:32px;display:flex;align-items:center}
+.limits .field{margin-top:10px}
+
+/* charts */
+.charts{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.chart{position:relative;margin-top:8px}
+.chart svg{display:block;width:100%;height:auto;touch-action:pan-y;cursor:crosshair}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.chart .ax{font:400 9px var(--mono);fill:var(--muted)}
+.chart .thr{stroke-width:1.2;stroke-dasharray:4 3}
+.chart .thr.warn{stroke:var(--warn)}.chart .thr.bad{stroke:var(--bad)}
+.chart .line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.chart .area{stroke:none;fill-opacity:.14}
+.chart .dot{stroke:var(--surface);stroke-width:2}
+.c-level.line{stroke:var(--accent)}.c-level.area,.c-level.dot{fill:var(--accent)}
+.c-turb.line{stroke:var(--silt)}.c-turb.area,.c-turb.dot{fill:var(--silt)}
+.chart .cross{stroke:var(--muted);stroke-width:1}
+.chart .hdot{stroke:var(--surface);stroke-width:2}
+.tip{position:absolute;top:0;transform:translateX(-50%);pointer-events:none;background:var(--ink);color:var(--bg);font:500 .72rem var(--mono);padding:3px 8px;border-radius:7px;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.78rem;color:var(--muted);margin-top:6px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:18px;height:0;border-top:2px dashed var(--warn)}
+.legend i.b{border-top-color:var(--bad)}
+
+/* serial monitor */
+.term{background:var(--term-bg);border-radius:16px;padding:12px 16px 14px;color:var(--term-ink)}
+.term-bar{display:flex;justify-content:space-between;gap:10px;font:500 .72rem var(--mono);letter-spacing:.04em;color:var(--term-dim)}
+.term pre{margin:8px 0 0;font:400 .76rem/1.65 var(--mono);white-space:pre;overflow-x:auto}
+.l-ok{color:var(--term-ink)}.l-warn{color:var(--term-warn)}.l-bad{color:var(--term-bad)}.l-dim{color:var(--term-dim)}
+.foot{font-size:.8rem;color:var(--muted);max-width:75ch}
+
+/* how it works */
+.stack{display:flex;flex-direction:column;gap:14px}
+.flow{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:center;margin-top:12px}
+.flow-col{display:grid;gap:8px}
+.node{border:1px solid var(--line-strong);background:var(--surface-2);border-radius:12px;padding:10px 12px;font-weight:600;text-align:center}
+.node small{display:block;font-weight:400;font-size:.78rem;color:var(--muted);margin-top:2px}
+.node.core{background:var(--board);color:var(--board-ink);border-color:var(--board)}
+.node.core small{color:var(--board-ink);opacity:.8}
+.arrow{text-align:center;color:var(--accent);font:600 1.3rem var(--mono);line-height:1}
+.arrow::before{content:"\2193"}
+@media (min-width:640px){
+  .flow{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr)}
+  .arrow::before{content:"\2192"}
+}
+.problems{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));margin-top:12px}
+.problems div{background:var(--surface-2);border-radius:12px;padding:12px 14px}
+.problems b{display:block;font-family:var(--display);font-weight:600}
+.problems span{font-size:.88rem;color:var(--muted)}
+ol.steps{list-style:none;margin:14px 0 0;padding:0;counter-reset:s}
+ol.steps li{position:relative;padding:2px 0 18px 46px;counter-increment:s}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font:500 .9rem var(--mono)}
+ol.steps li::after{content:"";position:absolute;left:15px;top:36px;bottom:4px;width:2px;background:var(--line-strong)}
+ol.steps li:last-child{padding-bottom:0}
+ol.steps li:last-child::after{display:none}
+ol.steps b{display:block;font-family:var(--display);font-weight:600}
+ol.steps span{color:var(--muted);font-size:.92rem}
+.rule{display:grid;grid-template-columns:62px minmax(0,1fr);gap:4px 12px;padding:12px 0;border-top:1px solid var(--line);align-items:start}
+.rule:first-of-type{margin-top:8px}
+.rule b{font-family:var(--display);font-weight:600}
+.rule p{color:var(--muted);font-size:.9rem}
+.outcomes{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.outcomes li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:var(--surface-2);border-radius:12px;font-size:.92rem}
+.outcomes svg{flex:none;width:18px;height:18px;margin-top:2px;fill:none;stroke:var(--ok);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+
+/* build list */
+.prog{display:flex;align-items:center;gap:12px;margin-top:10px}
+.prog .gauge{margin:0;flex:1}
+.prog b{font:500 .9rem var(--mono);white-space:nowrap}
+.group-h{font:500 .72rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px}
+.items{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.item{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);cursor:pointer;min-width:0}
+.item input{flex:none;width:20px;height:20px;margin:2px 0 0;accent-color:var(--accent)}
+.item .tx{min-width:0}
+.item b{display:block;font-weight:600}
+.item small{display:block;color:var(--muted);font-size:.84rem}
+.item:has(input:checked){background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 40%,transparent)}
+.item:has(input:checked) b{text-decoration:line-through;text-decoration-thickness:1px}
+
+@media (prefers-reduced-motion:reduce){
+  .drop{animation:none;transform:translate(0,var(--y0,20px))}
+  .flow-line,.perc path,.spill.on circle{animation:none}
+  .buzz.on .wave{animation:none;opacity:1}
+  .gauge i{transition:none}
+}
+</style>
+
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <p class="kicker">IDT project</p>
+      <h1>Smart Recharge Pit Filter</h1>
+      <p class="sub">Filter the rain, watch the pit, and get a warning before something goes wrong.</p>
+    </div>
+    <div class="chip-live s-ok" id="liveChip" role="status"><span class="dot"></span><span id="liveChipText">All good</span></div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button role="tab" id="t-sim" aria-controls="p-sim" aria-selected="true" data-tab="simulator">Simulator</button>
+    <button role="tab" id="t-how" aria-controls="p-how" aria-selected="false" data-tab="how-it-works" tabindex="-1">How it works</button>
+    <button role="tab" id="t-build" aria-controls="p-build" aria-selected="false" data-tab="build-list" tabindex="-1">Build list</button>
+  </nav>
+
+  <!-- ================= SIMULATOR ================= -->
+  <section class="panel stack" id="p-sim" role="tabpanel" aria-labelledby="t-sim" data-panel="simulator">
+    <div class="sim-grid">
+
+      <div class="status s-ok a-status" id="status">
+        <div class="tl" aria-hidden="true"><i id="tl0"></i><i id="tl1"></i><i id="tl2"></i></div>
+        <div>
+          <p class="eyebrow">The controller says</p>
+          <h2 id="stHead" aria-live="polite">All good</h2>
+          <p id="stText">Rain is being filtered and is soaking into the ground.</p>
+          <div class="mini"><span id="stLed">LED: green</span><span id="stBuzz">Buzzer: off</span></div>
+        </div>
+      </div>
+
+      <div class="card pit-card a-pit">
+        <h2 class="h">Inside the pit</h2>
+        <p class="hint">Rain runs off the roof, through the mesh and the filter layers, then soaks into the ground.</p>
+
+        <svg id="pit" viewBox="0 0 360 440" role="img" aria-label="Cross-section of the recharge pit. Rain falls on a roof and flows through a pipe and mesh into the pit, where water passes through pebbles, gravel and sand. Three sensors report to an Arduino or ESP32 board with an LED and buzzer.">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="st-sky-top"/><stop offset="1" class="st-sky-bottom"/></linearGradient>
+            <pattern id="pPebble" width="22" height="16" patternUnits="userSpaceOnUse">
+              <rect width="22" height="16" style="fill:var(--pebble)"/>
+              <ellipse cx="6" cy="5" rx="5" ry="3.6" style="fill:var(--pebble-hi)"/>
+              <ellipse cx="16" cy="6" rx="4.6" ry="3.4" style="fill:var(--pebble-hi)"/>
+              <ellipse cx="10" cy="12.5" rx="5" ry="3.4" style="fill:var(--pebble-hi)"/>
+              <ellipse cx="20" cy="13.5" rx="3.2" ry="2.4" style="fill:var(--pebble-hi)"/>
+            </pattern>
+            <pattern id="pGravel" width="12" height="10" patternUnits="userSpaceOnUse">
+              <rect width="12" height="10" style="fill:var(--gravel)"/>
+              <polygon points="2,3 5,1 8,3 6,6 3,6" style="fill:var(--gravel-hi)"/>
+              <polygon points="8,7 10,6 12,8 10,10 8,9" style="fill:var(--gravel-hi)"/>
+            </pattern>
+            <pattern id="pSand" width="8" height="8" patternUnits="userSpaceOnUse">
+              <rect width="8" height="8" style="fill:var(--sand)"/>
+              <circle cx="2" cy="2" r=".8" style="fill:var(--sand-hi)"/><circle cx="6" cy="5" r=".8" style="fill:var(--sand-hi)"/><circle cx="3" cy="6.4" r=".8" style="fill:var(--sand-hi)"/>
+            </pattern>
+            <pattern id="pMesh" width="3" height="3" patternUnits="userSpaceOnUse">
+              <rect width="3" height="3" style="fill:var(--air)"/>
+              <path d="M0 0H3M0 0V3" style="stroke:var(--ink);stroke-width:.6;fill:none"/>
+            </pattern>
+          </defs>
+
+          <!-- sky and ground -->
+          <rect width="360" height="150" fill="url(#sky)"/>
+          <rect y="150" width="360" height="290" class="f-soil"/>
+          <rect y="146" width="360" height="5" class="f-grass"/>
+          <g id="drops"></g>
+          <g class="cloud" id="cloud">
+            <ellipse cx="46" cy="25" rx="22" ry="12"/><ellipse cx="72" cy="17" rx="26" ry="15"/>
+            <ellipse cx="100" cy="25" rx="22" ry="12"/><ellipse cx="70" cy="29" rx="42" ry="10"/>
+          </g>
+
+          <!-- roof, posts, rain sensor, gutter -->
+          <rect x="24" y="76" width="4" height="72" class="f-roof"/>
+          <rect x="86" y="96" width="4" height="52" class="f-roof"/>
+          <polygon points="8,58 112,92 108,103 4,69" class="f-roof"/>
+          <g transform="rotate(18 60 71)">
+            <rect x="50" y="64" width="20" height="9" rx="1.5" class="f-board"/>
+            <path d="M53 67h14M53 70h14" style="stroke:var(--board-ink);stroke-width:.8;stroke-dasharray:2 1.5"/>
+          </g>
+          <rect x="106" y="92" width="12" height="12" rx="2" class="f-pipe"/>
+
+          <!-- inlet pipe -->
+          <path d="M112 104V172H134" class="pipe-line"/>
+          <path id="flowLine" d="M112 104V172H134" class="flow-line"/>
+
+          <!-- pit -->
+          <rect x="126" y="143" width="150" height="9" rx="2" class="f-lid"/>
+          <rect x="130" y="150" width="142" height="228" class="f-wall"/>
+          <rect x="136" y="160" width="130" height="100" class="f-air"/>
+          <rect id="water" x="136" y="260" width="130" height="0" class="water"/>
+          <line id="waterLine" x1="136" x2="266" y1="260" y2="260" class="water-line"/>
+          <rect x="130" y="164" width="6" height="14" fill="url(#pMesh)"/>
+          <rect x="136" y="260" width="130" height="36" fill="url(#pPebble)"/>
+          <rect x="136" y="296" width="130" height="36" fill="url(#pGravel)"/>
+          <rect x="136" y="332" width="130" height="36" fill="url(#pSand)"/>
+          <rect id="clog1" x="136" y="260" width="130" height="36" class="f-silt" opacity="0"/>
+          <rect id="clog2" x="136" y="296" width="130" height="36" class="f-silt" opacity="0"/>
+          <rect x="136" y="368" width="130" height="8" class="f-base"/>
+          <path d="M142 372h6M156 372h6M170 372h6M184 372h6M198 372h6M212 372h6M226 372h6M240 372h6M254 372h6" style="stroke:var(--air);stroke-width:2;stroke-linecap:round"/>
+
+          <!-- level probe + limit ticks -->
+          <rect x="249" y="160" width="6" height="104" rx="2" class="f-probe"/>
+          <line id="tickW" x1="238" x2="264" y1="185" y2="185" class="tk-w"/>
+          <line id="tickA" x1="238" x2="264" y1="170" y2="170" class="tk-a"/>
+          <line x1="207" y1="178" x2="236" y2="178" class="leader"/>
+          <g transform="translate(138,164)">
+            <rect width="70" height="28" rx="6" class="badge"/>
+            <text x="6" y="10" class="bt-l">LEVEL SENSOR</text>
+            <text id="bLevel" x="6" y="23" class="bt-v">0%</text>
+          </g>
+
+          <!-- turbidity probe -->
+          <rect x="256" y="338" width="8" height="24" rx="2" class="f-probe"/>
+          <line x1="264" y1="350" x2="276" y2="350" class="leader"/>
+          <g transform="translate(276,336)">
+            <rect width="82" height="28" rx="6" class="badge"/>
+            <text x="6" y="10" class="bt-l" style="font-size:6.2px">TURBIDITY SENSOR</text>
+            <text id="bTurb" x="6" y="23" class="bt-v">0 NTU</text>
+          </g>
+
+          <!-- rain badge under roof -->
+          <g transform="translate(33,104)">
+            <rect width="60" height="28" rx="6" class="badge"/>
+            <text x="6" y="10" class="bt-l">RAIN SENSOR</text>
+            <text id="bRain" x="6" y="23" class="bt-v">0 mm/h</text>
+          </g>
+
+          <!-- layer labels -->
+          <text x="122" y="282" text-anchor="end" class="lbl">Pebbles</text>
+          <text x="122" y="318" text-anchor="end" class="lbl">Gravel</text>
+          <text x="122" y="354" text-anchor="end" class="lbl">Sand</text>
+          <text x="124" y="192" text-anchor="end" class="lbl">Inlet pipe + mesh</text>
+
+          <!-- percolation -->
+          <g class="perc" id="perc" style="opacity:0">
+            <path d="M150 384v12m-4-5 4 5 4-5" style="animation-delay:0s"/>
+            <path d="M172 384v12m-4-5 4 5 4-5" style="animation-delay:-.5s"/>
+            <path d="M194 384v12m-4-5 4 5 4-5" style="animation-delay:-1s"/>
+            <path d="M216 384v12m-4-5 4 5 4-5" style="animation-delay:-.25s"/>
+            <path d="M238 384v12m-4-5 4 5 4-5" style="animation-delay:-.75s"/>
+            <path d="M258 384v12m-4-5 4 5 4-5" style="animation-delay:-1.25s"/>
+          </g>
+          <text x="199" y="432" text-anchor="middle" class="lbl">Filtered water soaks into the ground</text>
+
+          <!-- overflow spill -->
+          <g class="spill" id="spill">
+            <circle cx="282" cy="132" r="2.4"/><circle cx="289" cy="138" r="2.4" style="animation-delay:-.3s"/><circle cx="296" cy="132" r="2.4" style="animation-delay:-.55s"/>
+            <ellipse cx="289" cy="148" rx="16" ry="2.6" style="fill:var(--water)"/>
+            <text x="318" y="124" text-anchor="middle">Overflow!</text>
+          </g>
+
+          <!-- controller board -->
+          <g transform="translate(280,22)">
+            <rect width="74" height="66" rx="7" class="f-board"/>
+            <text x="37" y="17" text-anchor="middle" class="board-t">ESP32</text>
+            <path d="M8 24h58" style="stroke:var(--board-ink);stroke-opacity:.35;stroke-width:1.2;stroke-dasharray:2 3"/>
+            <circle id="ledGlow" cx="22" cy="44" r="12" style="fill:var(--led-ok);opacity:.3"/>
+            <circle id="led" cx="22" cy="44" r="7" class="led" style="fill:var(--led-ok)"/>
+            <text x="22" y="60" text-anchor="middle" class="board-s">LED</text>
+            <g class="buzz" id="buzz">
+              <circle cx="48" cy="44" r="8" style="fill:#0A1417;stroke:var(--board-ink);stroke-opacity:.5;stroke-width:1"/>
+              <circle cx="48" cy="44" r="2.4" style="fill:var(--board-ink);fill-opacity:.7"/>
+              <path class="wave" d="M60 39q3 5 0 10"/><path class="wave" d="M64 36q6 8 0 16" style="animation-delay:.12s"/>
+            </g>
+            <text x="48" y="60" text-anchor="middle" class="board-s">BUZZER</text>
+          </g>
+          <text x="317" y="102" text-anchor="middle" class="lbl lbl-sky" style="font-size:8.5px">Arduino / ESP32</text>
+        </svg>
+
+        <div class="stats">
+          <div class="stat"><span class="k">Recharged</span><span class="v"><b id="vRech">0</b> L</span><span class="s">soaked into the ground</span></div>
+          <div class="stat"><span class="k">Lost to overflow</span><span class="v"><b id="vOver">0</b> L</span><span class="s">spilled out of the pit</span></div>
+          <div class="stat wide">
+            <div class="stat-head"><span class="k">Filter health</span><span class="pill p-ok" id="healthPill">Good</span></div>
+            <span class="v"><b id="vHealth">100</b> %</span>
+            <div class="gauge" id="healthGauge" data-s="0"><i id="healthBar" style="width:100%"></i></div>
+            <div class="stat-foot"><span class="s">Dirty water slowly clogs the sand and gravel.</span><button class="btn small" id="cleanBtn" type="button">Clean filter</button></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sensors a-sensors">
+        <div class="sensor">
+          <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 14a4 4 0 1 1 1.2-7.8A5 5 0 0 1 18 8a3 3 0 0 1 0 6z"/><path d="M9 17l-1 3M13 17l-1 3M17 17l-1 3"/></svg></div>
+          <h3>Rain sensor</h3><p class="q">Is it raining?</p>
+          <div class="val"><b id="rRain">0</b><span>mm/h</span><br><span class="pill p-info" id="rRainPill">Dry</span></div>
+          <div class="gauge rain"><i id="gRain"></i></div>
+          <p class="cap">Millimetres of rain per hour, falling on a 10 m² roof.</p>
+        </div>
+        <div class="sensor">
+          <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M6 12c2-1.6 3.2 1.4 6 0s4 1.4 6 0"/></svg></div>
+          <h3>Water-level sensor</h3><p class="q">How full is the pit?</p>
+          <div class="val"><b id="rLevel">0</b><span>%</span><br><span class="pill p-ok" id="rLevelPill">Safe</span></div>
+          <div class="gauge" id="gLevelWrap" data-s="0"><i id="gLevel"></i><u id="uLevelW"></u><u class="a" id="uLevelA"></u></div>
+          <p class="cap" id="cLevel">0 L of 1000 L</p>
+        </div>
+        <div class="sensor">
+          <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3h10l-1.4 17.2a1 1 0 0 1-1 .8H9.4a1 1 0 0 1-1-.8z"/><circle cx="10.5" cy="12" r=".9"/><circle cx="13.5" cy="15" r=".9"/><circle cx="12" cy="9" r=".9"/></svg></div>
+          <h3>Turbidity sensor</h3><p class="q">How cloudy is the filtered water?</p>
+          <div class="val"><b id="rTurb">0</b><span>NTU</span><br><span class="pill p-ok" id="rTurbPill">Clear</span></div>
+          <div class="gauge" id="gTurbWrap" data-s="0"><i id="gTurb"></i><u id="uTurbW"></u><u class="a" id="uTurbA"></u></div>
+          <p class="cap" id="cTurb">NTU is a cloudiness unit. Higher means cloudier.</p>
+        </div>
+      </div>
+
+      <div class="card controls a-controls">
+        <div>
+          <h2 class="h">Try it</h2>
+          <p class="hint">Pick a situation, or set the rain and dirt yourself.</p>
+          <div class="chips" id="scenarios" role="group" aria-label="Situations">
+            <button class="chip" type="button" data-sc="dry" aria-pressed="false">Dry day</button>
+            <button class="chip" type="button" data-sc="light" aria-pressed="false">Light rain</button>
+            <button class="chip" type="button" data-sc="moderate" aria-pressed="true">Moderate rain</button>
+            <button class="chip" type="button" data-sc="storm" aria-pressed="false">Heavy storm</button>
+            <button class="chip" type="button" data-sc="mud" aria-pressed="false">Muddy runoff</button>
+            <button class="chip" type="button" data-sc="clog" aria-pressed="false">Clogged filter</button>
+          </div>
+          <p class="sc-note" id="scNote"></p>
+        </div>
+
+        <div class="field">
+          <label for="rain">Rainfall</label><output id="rainOut" for="rain"></output>
+          <input type="range" id="rain" min="0" max="100" step="1" value="35">
+        </div>
+        <div class="field">
+          <label for="dirt">Dirt in the rainwater</label><output id="dirtOut" for="dirt"></output>
+          <input type="range" id="dirt" min="0" max="100" step="1" value="25">
+        </div>
+
+        <div>
+          <div class="row">
+            <button class="btn primary" id="playBtn" type="button">Pause</button>
+            <div class="seg" role="group" aria-label="Simulation speed">
+              <button type="button" data-speed="1" aria-pressed="false">1×</button>
+              <button type="button" data-speed="3" aria-pressed="true">3×</button>
+              <button type="button" data-speed="10" aria-pressed="false">10×</button>
+            </div>
+            <button class="btn" id="resetBtn" type="button">Reset pit</button>
+            <button class="btn" id="soundBtn" type="button" aria-pressed="false">Buzzer sound: off</button>
+          </div>
+          <p class="hint" id="speedNote" style="margin-top:8px"></p>
+        </div>
+
+        <details class="limits">
+          <summary>Alert limits</summary>
+          <div class="field">
+            <label for="limL">Overflow alarm at</label><output id="limLOut" for="limL"></output>
+            <input type="range" id="limL" min="60" max="95" step="5" value="90">
+          </div>
+          <div class="field">
+            <label for="limT">Cloudy-water alarm at</label><output id="limTOut" for="limT"></output>
+            <input type="range" id="limT" min="20" max="100" step="5" value="50">
+          </div>
+          <p class="hint" style="margin-top:8px">The amber "watch" warning starts a little earlier. These are the set conditions the controller compares the readings with.</p>
+        </details>
+      </div>
+    </div>
+
+    <div class="charts">
+      <div class="card">
+        <h2 class="h">Pit water level</h2>
+        <p class="hint">Percent full. Touch or hover the chart to read a value.</p>
+        <div class="chart">
+          <div class="tip" id="tipLevel" hidden></div>
+          <svg id="chLevel" viewBox="0 0 320 112" role="img" aria-label="Line chart of pit water level in percent over time. The latest readings are listed in the serial monitor below."><g class="plot"></g><g class="hv" hidden><line class="cross" y1="10" y2="90"/><circle class="hdot c-level" r="4.5"/></g></svg>
+        </div>
+        <div class="legend"><span><i></i>Watch at <b class="num" id="lgLW">75</b>%</span><span><i class="b"></i>Alarm at <b class="num" id="lgLA">90</b>%</span></div>
+      </div>
+      <div class="card">
+        <h2 class="h">Filtered-water turbidity</h2>
+        <p class="hint">NTU. Lower is clearer.</p>
+        <div class="chart">
+          <div class="tip" id="tipTurb" hidden></div>
+          <svg id="chTurb" viewBox="0 0 320 112" role="img" aria-label="Line chart of filtered-water turbidity in NTU over time. The latest readings are listed in the serial monitor below."><g class="plot"></g><g class="hv" hidden><line class="cross" y1="10" y2="90"/><circle class="hdot c-turb" r="4.5"/></g></svg>
+        </div>
+        <div class="legend"><span><i></i>Watch at <b class="num" id="lgTW">25</b> NTU</span><span><i class="b"></i>Alarm at <b class="num" id="lgTA">50</b> NTU</span></div>
+      </div>
+    </div>
+
+    <div class="term">
+      <div class="term-bar"><span>Serial Monitor</span><span>9600 baud</span></div>
+      <pre id="serial" aria-label="Recent sensor readings, one line per second"></pre>
+    </div>
+
+    <p class="foot">This is a teaching model. It uses a 10 m² roof and a 1 m³ pit so the numbers are easy to follow, and the alert limits are example values. Set yours from your prototype's real readings.</p>
+  </section>
+
+  <!-- ================= HOW IT WORKS ================= -->
+  <section class="panel stack" id="p-how" role="tabpanel" aria-labelledby="t-how" data-panel="how-it-works" hidden>
+    <div class="card">
+      <h2 class="h">How the electronics talk</h2>
+      <p class="hint">Three sensors send readings to the board. The board decides, then lights the LED or sounds the buzzer.</p>
+      <div class="flow">
+        <div class="flow-col">
+          <div class="node">Rain sensor<small>is it raining?</small></div>
+          <div class="node">Water-level sensor<small>how full is the pit?</small></div>
+          <div class="node">Turbidity sensor<small>how cloudy is the water?</small></div>
+        </div>
+        <span class="arrow" aria-hidden="true"></span>
+        <div class="node core">Arduino / ESP32<small>compares readings with set limits</small></div>
+        <span class="arrow" aria-hidden="true"></span>
+        <div class="flow-col">
+          <div class="node">LED<small>green, amber or red</small></div>
+          <div class="node">Buzzer<small>sounds on a red alert</small></div>
+        </div>
+      </div>
+      <p class="hint" style="margin-top:12px">Meanwhile the recharge pit and its sand, gravel and pebble layers do the physical cleaning.</p>
+    </div>
+
+    <div class="card">
+      <h2 class="h">What the controller decides</h2>
+      <p class="hint">These rules use the limits you set in the simulator.</p>
+      <div id="rules"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="h">From roof to groundwater</h2>
+      <ol class="steps">
+        <li><b>Rainwater collection</b><span>The roof or catchment directs rainwater to the inlet.</span></li>
+        <li><b>Pre-filtering</b><span>A mesh removes leaves and larger debris.</span></li>
+        <li><b>Layered filtration</b><span>Sand, gravel and pebbles trap suspended particles.</span></li>
+        <li><b>Sensor monitoring</b><span>The rain, water-level and turbidity sensors collect readings.</span></li>
+        <li><b>Controller decision</b><span>The Arduino or ESP32 compares the readings with the set conditions.</span></li>
+        <li><b>Recharge</b><span>Filtered water percolates into the ground.</span></li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h2 class="h">Why this is needed</h2>
+      <div class="problems">
+        <div><b>Groundwater depletion</b><span>Rising water demand can reduce the groundwater available.</span></div>
+        <div><b>Urban runoff</b><span>Concrete surfaces stop rain soaking in, so more of it runs off.</span></div>
+        <div><b>Impurities</b><span>Rainwater can carry leaves, soil and suspended particles.</span></div>
+        <div><b>No monitoring</b><span>Ordinary pits do not show water level, overflow or filter condition.</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="h">What you get</h2>
+      <ul class="outcomes" id="outcomes"></ul>
+    </div>
+  </section>
+
+  <!-- ================= BUILD LIST ================= -->
+  <section class="panel stack" id="p-build" role="tabpanel" aria-labelledby="t-build" data-panel="build-list" hidden>
+    <div class="card">
+      <h2 class="h">Build list</h2>
+      <p class="hint">Tick each item once you have it. Your ticks stay on this device.</p>
+      <div class="prog"><div class="gauge"><i id="buildBar" style="width:0"></i></div><b id="buildCount">0 of 12</b></div>
+      <div id="buildGroups"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var clamp=function(v,a,b){return Math.min(b,Math.max(a,v))};
+var setText=function(el,v){v=String(v); if(el.textContent!==v) el.textContent=v};
+var setHidden=function(el,b){el.toggleAttribute('hidden',!!b)};
+var pad=function(n){return (n<10?'0':'')+n};
+
+/* ---------- model ---------- */
+var CAP=1000, AREA=10, K=600, HIST=120;
+var S={rain:35,dirt:25,level:200,health:100,turb:2,rainSensed:35,tint:107,
+  recharged:0,overflow:0,t:0,n:0,speed:3,playing:true,sound:false,limL:90,limT:50,
+  hL:[],hT:[],ht:[],infRate:0,spillNow:false,prevLevel:200,log:[]};
+
+function stepSim(dt){
+  var inflow=S.rain>0?S.rain*AREA/3600*dt:0;
+  var inletNTU=10+S.dirt*3.9;
+  var eff=0.55+0.43*(S.health/100);
+  var head=S.level/CAP;
+  var inf=(K/3600)*(S.health/100)*(0.35+0.65*head)*dt;
+  inf=Math.min(inf,S.level+inflow);
+  var next=S.level+inflow-inf, spill=0;
+  if(next>CAP){spill=next-CAP;next=CAP}
+  S.prevLevel=S.level; S.level=next;
+  S.recharged+=inf; S.overflow+=spill; S.spillNow=spill>0.01;
+  S.infRate=inf/dt*3600;
+  S.health=Math.max(5,S.health-0.0004*inletNTU*inflow);
+  var target=inflow>0?inletNTU*(1-eff):1.0;
+  S.turb+=(target-S.turb)*(1-Math.exp(-dt/240));
+  S.rainSensed+=(S.rain-S.rainSensed)*(1-Math.exp(-dt/60));
+  if(S.rainSensed<0.05&&S.rain===0) S.rainSensed=0;
+  S.tint+=((inflow>0?inletNTU:12)-S.tint)*(1-Math.exp(-dt/300));
+  S.t+=dt;
+}
+function evaluate(){
+  var lp=S.level/CAP*100, wl=S.limL-15, wt=S.limT/2;
+  var ls=lp>=S.limL?2:(lp>=wl?1:0);
+  var ts=S.turb>=S.limT?2:(S.turb>=wt?1:0);
+  return {lp:lp,wl:wl,wt:wt,ls:ls,ts:ts,state:Math.max(ls,ts)};
+}
+var rainWord=function(r){return r<0.3?'Dry':r<5?'Drizzle':r<15?'Light rain':r<40?'Moderate rain':r<70?'Heavy rain':'Storm'};
+var LED=['GREEN','AMBER','RED'];
+
+/* ---------- plain-language message ---------- */
+function message(ev){
+  var L=Math.round(ev.lp), T=S.turb.toFixed(0), rising=S.level>S.prevLevel+0.02;
+  var also='';
+  if(S.spillNow) return {h:'Overflowing now',p:'The pit is full and extra water is spilling out. The buzzer is on.'+(ev.ts>=1?' The filtered water is also cloudy ('+T+' NTU).':'')};
+  if(ev.ls===2) return {h:'Overflow risk',p:'The pit is '+L+'% full'+(rising?' and still rising':'')+'. The buzzer is on.'+(ev.ts>=1?' The filtered water is also cloudy ('+T+' NTU).':'')};
+  if(ev.ts===2) return {h:'Filter needs cleaning',p:'The filtered water is cloudy ('+T+' NTU). Inspect the filter and clean it.'+(ev.ls===1?' The pit is also '+L+'% full.':'')};
+  if(ev.ls===1) return {h:'Pit is filling up',p:'The pit is '+L+'% full and '+(rising?'rising':'draining')+'. Keep an eye on it.'+(ev.ts===1?' The water is getting cloudy too.':'')};
+  if(ev.ts===1) return {h:'Water is getting cloudy',p:'The filtered water reads '+T+' NTU. The filter may need cleaning soon.'};
+  if(S.rainSensed>0.5) return {h:'All good',p:'Rain is being filtered and is soaking into the ground.'};
+  return {h:'All good',p:S.level>20?'No rain right now. The pit is draining into the ground.':'No rain right now. The pit is ready for the next shower.'};
+}
+
+/* ---------- diagram setup ---------- */
+var NS='http://www.w3.org/2000/svg', DROPS=30, drops=[], dropsShown=-1;
+var dropsG=$('#drops');
+for(var i=0;i<DROPS;i++){
+  var x=6+((i*0.6180339887)%1)*340;
+  var l=document.createElementNS(NS,'line');
+  l.setAttribute('x1',x.toFixed(1));l.setAttribute('y1','0');l.setAttribute('x2',(x-2.5).toFixed(1));l.setAttribute('y2','9');
+  l.setAttribute('class','drop');
+  l.style.animationDuration=(0.55+((i*0.37)%1)*0.4).toFixed(2)+'s';
+  l.style.animationDelay='-'+(((i*0.73)%1)*0.9).toFixed(2)+'s';
+  l.style.setProperty('--y0',(10+((i*0.41)%1)*110).toFixed(0)+'px');
+  l.setAttribute('hidden','');
+  dropsG.appendChild(l);drops.push(l);
+}
+var el={
+  svg:$('#pit'),water:$('#water'),waterLine:$('#waterLine'),clog1:$('#clog1'),clog2:$('#clog2'),
+  tickW:$('#tickW'),tickA:$('#tickA'),bRain:$('#bRain'),bLevel:$('#bLevel'),bTurb:$('#bTurb'),
+  led:$('#led'),ledGlow:$('#ledGlow'),buzz:$('#buzz'),spill:$('#spill'),flowLine:$('#flowLine'),perc:$('#perc')
+};
+
+/* ---------- charts ---------- */
+var W=320,H=112,CL=30,CR=10,CT=10,CB=22,IW=W-CL-CR,IH=H-CT-CB;
+var CH={
+  lvl:{svg:$('#chLevel'),tip:$('#tipLevel'),unit:'%',dec:0,cls:'c-level',vals:[],times:[],px:null,yv:null},
+  turb:{svg:$('#chTurb'),tip:$('#tipTurb'),unit:' NTU',dec:1,cls:'c-turb',vals:[],times:[],px:null,yv:null}
+};
+function drawChart(ch,vals,times,o){
+  var yv=function(v){return CT+IH*(1-clamp(v,0,o.max)/o.max)};
+  ch.vals=vals;ch.times=times;ch.yv=yv;
+  var g='',n=vals.length;
+  o.ticks.forEach(function(tv){var y=yv(tv);g+='<line x1="'+CL+'" x2="'+(W-CR)+'" y1="'+y+'" y2="'+y+'" class="grid"/><text x="'+(CL-5)+'" y="'+(y+3)+'" class="ax" text-anchor="end">'+tv+'</text>'});
+  o.lines.forEach(function(ln){var y=yv(ln.v);g+='<line x1="'+CL+'" x2="'+(W-CR)+'" y1="'+y+'" y2="'+y+'" class="thr '+ln.cls+'"/>'});
+  if(n>1){
+    var step=IW/(HIST-1), xs=function(i){return W-CR-(n-1-i)*step}, d='';
+    for(var i=0;i<n;i++) d+=(i?'L':'M')+xs(i).toFixed(1)+' '+yv(vals[i]).toFixed(1);
+    var area=d+' L'+xs(n-1).toFixed(1)+' '+(CT+IH)+' L'+xs(0).toFixed(1)+' '+(CT+IH)+' Z';
+    g+='<path d="'+area+'" class="area '+ch.cls+'"/><path d="'+d+'" class="line '+ch.cls+'"/>';
+    g+='<circle cx="'+xs(n-1).toFixed(1)+'" cy="'+yv(vals[n-1]).toFixed(1)+'" r="3.5" class="dot '+ch.cls+'"/>';
+    var mins=Math.round((times[n-1]-times[0])/60);
+    if(xs(0)<W-CR-70&&mins>0) g+='<text x="'+Math.max(CL,xs(0)).toFixed(1)+'" y="'+(H-6)+'" class="ax" text-anchor="start">−'+mins+' min</text>';
+  }
+  g+='<text x="'+(W-CR)+'" y="'+(H-6)+'" class="ax" text-anchor="end">now</text>';
+  $('.plot',ch.svg).innerHTML=g;
+  placeHover(ch);
+}
+function placeHover(ch){
+  var hv=$('.hv',ch.svg), n=ch.vals.length;
+  if(ch.px==null||n<2||!ch.yv){setHidden(hv,true);setHidden(ch.tip,true);return}
+  var step=IW/(HIST-1);
+  var i=clamp(n-1-Math.round(((W-CR)-ch.px)/step),0,n-1);
+  var x=(W-CR)-(n-1-i)*step, y=ch.yv(ch.vals[i]);
+  setHidden(hv,false);
+  var c=$('.cross',hv); c.setAttribute('x1',x);c.setAttribute('x2',x);
+  var dt=$('.hdot',hv); dt.setAttribute('cx',x);dt.setAttribute('cy',y);
+  var ago=Math.round((ch.times[n-1]-ch.times[i])/60);
+  setHidden(ch.tip,false);
+  ch.tip.textContent=ch.vals[i].toFixed(ch.dec)+ch.unit+' · '+(ago<=0?'now':ago+' min ago');
+  ch.tip.style.left=clamp(x/W*100,16,84)+'%';
+}
+function bindHover(ch){
+  var move=function(e){var r=ch.svg.getBoundingClientRect();ch.px=(e.clientX-r.left)/r.width*W;placeHover(ch)};
+  ch.svg.addEventListener('pointermove',move);
+  ch.svg.addEventListener('pointerdown',move);
+  ch.svg.addEventListener('pointerleave',function(){ch.px=null;placeHover(ch)});
+}
+bindHover(CH.lvl);bindHover(CH.turb);
+
+/* ---------- render ---------- */
+var lastMsg='';
+function render(){
+  var ev=evaluate(), lp=ev.lp, st=ev.state;
+  var rs=S.rainSensed;
+
+  // diagram
+  el.water.setAttribute('y',260-lp);el.water.setAttribute('height',lp);
+  el.waterLine.setAttribute('y1',260-lp);el.waterLine.setAttribute('y2',260-lp);
+  el.waterLine.style.opacity=lp>0.5?1:0;
+  el.svg.style.setProperty('--tint',clamp(8+S.tint/400*62,8,70).toFixed(1));
+  el.svg.style.setProperty('--tint2',clamp(S.turb/S.limT*60,3,80).toFixed(1));
+  el.svg.style.setProperty('--storm',clamp(rs*1.2,0,85).toFixed(0));
+  $('#cloud').style.opacity=(0.5+clamp(rs/60,0,0.5)).toFixed(2);
+  var clog=(100-S.health)/100;
+  el.clog1.setAttribute('opacity',(clog*0.8).toFixed(2));el.clog2.setAttribute('opacity',(clog*0.45).toFixed(2));
+  el.tickW.setAttribute('y1',260-ev.wl);el.tickW.setAttribute('y2',260-ev.wl);
+  el.tickA.setAttribute('y1',260-S.limL);el.tickA.setAttribute('y2',260-S.limL);
+  var nd=rs<0.05?0:Math.max(3,Math.round(Math.sqrt(rs/100)*DROPS));
+  if(nd!==dropsShown){dropsShown=nd;drops.forEach(function(d,i){setHidden(d,i>=nd)})}
+  el.flowLine.style.opacity=rs>0.05?1:0.12;
+  el.flowLine.style.setProperty('--fd',(1.7-clamp(rs/100,0,1)*1.2).toFixed(2)+'s');
+  el.perc.style.opacity=S.infRate>8?1:0;
+  el.perc.style.setProperty('--pd',(2.2-clamp(S.infRate/600,0,1)*1.4).toFixed(2)+'s');
+  var ledc=['var(--led-ok)','var(--led-warn)','var(--led-bad)'][st];
+  el.led.style.fill=ledc;el.ledGlow.style.fill=ledc;el.ledGlow.style.opacity=0.35;
+  el.buzz.classList.toggle('on',st===2);
+  el.spill.classList.toggle('on',S.spillNow);
+  setText(el.bRain,rs.toFixed(1)+' mm/h');
+  setText(el.bLevel,Math.round(lp)+'%');
+  setText(el.bTurb,S.turb.toFixed(1)+' NTU');
+
+  // status banner
+  var m=message(ev), cls=['s-ok','s-warn','s-bad'][st];
+  var sb=$('#status'); sb.className='status a-status '+cls;
+  var chip=$('#liveChip'); chip.className='chip-live '+cls;
+  setText($('#liveChipText'),['All good','Watch','Alert'][st]);
+  setText($('#stHead'),m.h);setText($('#stText'),m.p);
+  setText($('#stLed'),'LED: '+LED[st].toLowerCase());setText($('#stBuzz'),'Buzzer: '+(st===2?'on':'off'));
+  [0,1,2].forEach(function(i){$('#tl'+i).className=(i===st)?'on-'+i:''});
+
+  // sensor cards
+  setText($('#rRain'),rs.toFixed(1));
+  var rp=$('#rRainPill'); setText(rp,rainWord(rs));
+  $('#gRain').style.width=clamp(rs,0,100)+'%';
+  setText($('#rLevel'),Math.round(lp));
+  var lpill=$('#rLevelPill'); setText(lpill,['Safe','Watch','Alarm'][ev.ls]); lpill.className='pill '+['p-ok','p-warn','p-bad'][ev.ls];
+  $('#gLevel').style.width=lp+'%'; $('#gLevelWrap').setAttribute('data-s',ev.ls);
+  setText($('#cLevel'),Math.round(S.level)+' L of '+CAP+' L');
+  setText($('#rTurb'),S.turb.toFixed(1));
+  var tpill=$('#rTurbPill'); setText(tpill,['Clear','Cloudy','Too cloudy'][ev.ts]); tpill.className='pill '+['p-ok','p-warn','p-bad'][ev.ts];
+  var tmax=S.limT*2;
+  $('#gTurb').style.width=clamp(S.turb/tmax*100,0,100)+'%'; $('#gTurbWrap').setAttribute('data-s',ev.ts);
+
+  // totals
+  setText($('#vRech'),Math.round(S.recharged));setText($('#vOver'),Math.round(S.overflow));
+  setText($('#vHealth'),Math.round(S.health));
+  $('#healthBar').style.width=S.health+'%';
+  var hs=S.health>=60?0:S.health>=35?1:2;
+  $('#healthGauge').setAttribute('data-s',hs);
+  var hp=$('#healthPill'); setText(hp,['Good','Getting clogged','Clogged'][hs]); hp.className='pill '+['p-ok','p-warn','p-bad'][hs];
+  $('#cleanBtn').disabled=S.health>=99;
+
+  // charts
+  drawChart(CH.lvl,S.hL,S.ht,{max:100,ticks:[0,50,100],lines:[{v:ev.wl,cls:'warn'},{v:S.limL,cls:'bad'}]});
+  drawChart(CH.turb,S.hT,S.ht,{max:tmax,ticks:[0,tmax/2,tmax],lines:[{v:S.limT/2,cls:'warn'},{v:S.limT,cls:'bad'}]});
+}
+
+function record(ev){
+  S.hL.push(ev.lp);S.hT.push(S.turb);S.ht.push(S.t);
+  if(S.hL.length>HIST){S.hL.shift();S.hT.shift();S.ht.shift()}
+  if(S.n%4===0){
+    var hh=Math.floor(S.t/3600),mm=Math.floor(S.t%3600/60),ss=Math.floor(S.t%60);
+    var line=(pad(hh)+':'+pad(mm)+':'+pad(ss)).padEnd(8)+'  '+S.rainSensed.toFixed(1).padStart(6)+'  '+String(Math.round(ev.lp)).padStart(4)+'  '+S.turb.toFixed(1).padStart(6)+'  '+LED[ev.state];
+    S.log.push({t:line,s:ev.state});
+    if(S.log.length>7)S.log.shift();
+    var head='<span class="l-dim">'+'time'.padEnd(8)+'  '+'mm/h'.padStart(6)+'  '+'%'.padStart(4)+'  '+'NTU'.padStart(6)+'  LED</span>\n';
+    $('#serial').innerHTML=head+S.log.map(function(r){return '<span class="'+['l-ok','l-warn','l-bad'][r.s]+'">'+r.t+'</span>'}).join('\n');
+  }
+}
+
+/* ---------- sound ---------- */
+var actx=null;
+function beep(){
+  try{
+    if(!actx||actx.state==='suspended')return;
+    var o=actx.createOscillator(),g=actx.createGain();
+    o.type='square';o.frequency.value=880;g.gain.value=0.04;
+    o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+0.12);
+  }catch(e){}
+}
+
+function tick(){
+  if(S.playing){
+    stepSim(15*S.speed);S.n++;
+    var ev=evaluate();record(ev);
+    if(ev.state===2&&S.sound&&S.n%3===0)beep();
+  }
+  render();
+}
+
+/* ---------- controls ---------- */
+var SC={
+  dry:{rain:0,dirt:10,note:'No rain. The pit slowly drains into the ground.'},
+  light:{rain:10,dirt:15,note:'Gentle rain. The filter keeps up easily.'},
+  moderate:{rain:35,dirt:25,note:'Steady rain. The level settles at a safe height.'},
+  storm:{rain:75,dirt:35,note:'Water arrives faster than the ground can take it. Watch the level climb to the alarm.'},
+  mud:{rain:35,dirt:90,note:'Very dirty runoff clogs the filter. Watch the filtered water turn cloudy.'},
+  clog:{rain:25,dirt:40,health:25,note:'A clogged filter drains slowly and lets cloudy water through. Press Clean filter to fix it.'}
+};
+function fillRange(r){r.style.setProperty('--p',((r.value-r.min)/(r.max-r.min)*100)+'%')}
+function syncSliders(){
+  var r=$('#rain'),d=$('#dirt');
+  r.value=S.rain;d.value=S.dirt;fillRange(r);fillRange(d);
+  setText($('#rainOut'),S.rain+' mm/h · '+rainWord(S.rain));
+  setText($('#dirtOut'),S.dirt+'% · about '+Math.round(10+S.dirt*3.9)+' NTU');
+}
+function clearScenario(){$$('#scenarios .chip').forEach(function(b){b.setAttribute('aria-pressed','false')});setText($('#scNote'),'Custom settings. Move the sliders to see what changes.')}
+function setScenario(key){
+  var s=SC[key];S.rain=s.rain;S.dirt=s.dirt;
+  if(s.health!==undefined)S.health=s.health;
+  syncSliders();
+  $$('#scenarios .chip').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.sc===key?'true':'false')});
+  setText($('#scNote'),s.note);
+  render();
+}
+$$('#scenarios .chip').forEach(function(b){b.addEventListener('click',function(){setScenario(b.dataset.sc)})});
+$('#rain').addEventListener('input',function(e){S.rain=+e.target.value;clearScenario();syncSliders()});
+$('#dirt').addEventListener('input',function(e){S.dirt=+e.target.value;clearScenario();syncSliders()});
+
+function setSpeed(n){
+  S.speed=n;
+  $$('.seg button').forEach(function(b){b.setAttribute('aria-pressed',+b.dataset.speed===n?'true':'false')});
+  setText($('#speedNote'),'1 second on screen = '+n+' minute'+(n>1?'s':'')+' in the pit.');
+}
+$$('.seg button').forEach(function(b){b.addEventListener('click',function(){setSpeed(+b.dataset.speed)})});
+$('#playBtn').addEventListener('click',function(){S.playing=!S.playing;setText(this,S.playing?'Pause':'Play');this.classList.toggle('primary',S.playing)});
+$('#cleanBtn').addEventListener('click',function(){S.health=100;render()});
+$('#resetBtn').addEventListener('click',function(){
+  S.level=0;S.prevLevel=0;S.recharged=0;S.overflow=0;S.health=100;S.turb=1;S.tint=12;S.t=0;S.n=0;
+  S.hL=[];S.hT=[];S.ht=[];S.log=[];S.infRate=0;S.spillNow=false;
+  $('#serial').innerHTML='';render();
+});
+$('#soundBtn').addEventListener('click',function(){
+  S.sound=!S.sound;
+  if(S.sound){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.resume)actx.resume()}catch(e){S.sound=false}}
+  this.setAttribute('aria-pressed',S.sound?'true':'false');
+  setText(this,'Buzzer sound: '+(S.sound?'on':'off'));
+});
+
+/* alert limits + rules */
+function fmt(n){return String(+n.toFixed(1))}
+function updateLimits(){
+  var wl=S.limL-15,wt=S.limT/2;
+  setText($('#limLOut'),S.limL+'% full');setText($('#limTOut'),S.limT+' NTU');
+  fillRange($('#limL'));fillRange($('#limT'));
+  setText($('#lgLW'),wl);setText($('#lgLA'),S.limL);setText($('#lgTW'),fmt(wt));setText($('#lgTA'),S.limT);
+  $('#uLevelW').style.left=wl+'%';$('#uLevelA').style.left=S.limL+'%';
+  $('#uTurbW').style.left='25%';$('#uTurbA').style.left='50%';
+  setText($('#cTurb'),'NTU is a cloudiness unit. Higher means cloudier. Alarm at '+S.limT+' NTU.');
+  $('#rules').innerHTML=
+   '<div class="rule"><span class="pill p-ok">Green</span><div><b>Keep recharging</b><p>Pit under '+wl+'% full and filtered water under '+fmt(wt)+' NTU. LED green, buzzer off.</p></div></div>'+
+   '<div class="rule"><span class="pill p-warn">Amber</span><div><b>Keep watching</b><p>Pit '+wl+'–'+S.limL+'% full, or water '+fmt(wt)+'–'+S.limT+' NTU. LED amber, buzzer off.</p></div></div>'+
+   '<div class="rule"><span class="pill p-bad">Red</span><div><b>Act now</b><p>Pit '+S.limL+'% full or more (possible overflow), or water '+S.limT+' NTU or cloudier (clean the filter). LED red, buzzer on.</p></div></div>';
+}
+$('#limL').addEventListener('input',function(e){S.limL=+e.target.value;updateLimits();render()});
+$('#limT').addEventListener('input',function(e){S.limT=+e.target.value;updateLimits();render()});
+
+/* ---------- tabs ---------- */
+var TABS=['simulator','how-it-works','build-list'];
+function showTab(name,push){
+  if(TABS.indexOf(name)<0)name='simulator';
+  $$('[role=tab]').forEach(function(b){var on=b.dataset.tab===name;b.setAttribute('aria-selected',on?'true':'false');b.tabIndex=on?0:-1});
+  $$('.panel').forEach(function(p){p.hidden=p.dataset.panel!==name});
+  if(push&&location.hash.slice(1)!==name)location.hash=name;
+}
+$$('[role=tab]').forEach(function(b,i,all){
+  b.addEventListener('click',function(){showTab(b.dataset.tab,true)});
+  b.addEventListener('keydown',function(e){
+    var j=e.key==='ArrowRight'?i+1:e.key==='ArrowLeft'?i-1:-1;
+    if(j<0)return; var t=all[(j+all.length)%all.length]; t.focus(); showTab(t.dataset.tab,true); e.preventDefault();
+  });
+});
+window.addEventListener('hashchange',function(){showTab(location.hash.slice(1))});
+
+/* ---------- static lists ---------- */
+var OUT=['Improved rainwater filtration','Real-time awareness of pit water level','Early indication of overflow','Monitoring of turbidity','Reduced manual checking','Better use of rainwater for groundwater recharge'];
+$('#outcomes').innerHTML=OUT.map(function(t){return '<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>'+t+'</span></li>'}).join('');
+
+var PARTS=[
+ {g:'Electronics',items:[
+  ['mcu','Arduino Uno / ESP32','The brain. It reads the sensors and decides when to warn.'],
+  ['rain','Rain sensor','Detects when rain starts.'],
+  ['level','Water-level sensor','Measures how full the pit is.'],
+  ['turb','Turbidity sensor','Measures how cloudy the filtered water is.'],
+  ['alert','LED / buzzer','Gives the light and sound warnings.'],
+  ['wires','Jumper wires + breadboard','Connect the parts without soldering.']]},
+ {g:'Filter and pit',items:[
+  ['pvc','PVC inlet pipe','Carries rainwater from the roof into the pit.'],
+  ['mesh','Wire mesh','Stops leaves and large debris.'],
+  ['sand','Fine/coarse sand','Traps the smallest particles.'],
+  ['gravel','Gravel + pebbles','Catch larger particles and support the sand.'],
+  ['pit','Recharge pit / container','Holds the filter layers and the water.']]},
+ {g:'Software',items:[
+  ['ide','Arduino IDE','Used to write the code and upload it to the board.']]}
+];
+var KEY='srpf-build', checked={};
+try{checked=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){checked={}}
+var TOTAL=PARTS.reduce(function(a,g){return a+g.items.length},0);
+$('#buildGroups').innerHTML=PARTS.map(function(g){
+  return '<h3 class="group-h">'+g.g+'</h3><div class="items">'+g.items.map(function(it){
+    return '<label class="item"><input type="checkbox" data-id="'+it[0]+'"'+(checked[it[0]]?' checked':'')+'><span class="tx"><b>'+it[1]+'</b><small>'+it[2]+'</small></span></label>';
+  }).join('')+'</div>';
+}).join('');
+function updateBuild(){
+  var n=$$('#buildGroups input:checked').length;
+  setText($('#buildCount'),n+' of '+TOTAL);
+  $('#buildBar').style.width=(n/TOTAL*100)+'%';
+}
+$('#buildGroups').addEventListener('change',function(e){
+  var t=e.target; if(!t.dataset.id)return;
+  if(t.checked)checked[t.dataset.id]=1;else delete checked[t.dataset.id];
+  try{localStorage.setItem(KEY,JSON.stringify(checked))}catch(err){}
+  updateBuild();
+});
+
+/* ---------- start ---------- */
+syncSliders();updateLimits();setSpeed(3);updateBuild();
+setText($('#scNote'),SC.moderate.note);
+for(var k=0;k<48;k++){stepSim(45);S.n++;record(evaluate())}
+render();
+showTab(location.hash.slice(1));
+setInterval(tick,250);
+})();
+</script>
+
+</body></html>
