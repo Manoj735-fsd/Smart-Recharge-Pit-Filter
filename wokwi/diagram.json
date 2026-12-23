@@ -6,81 +6,81 @@
     {
       "type": "wokwi-arduino-uno",
       "id": "uno",
-      "top": 120,
-      "left": 360,
+      "top": 100,
+      "left": 190,
       "attrs": {}
     },
     {
       "type": "wokwi-potentiometer",
       "id": "rainPot",
-      "top": -110,
-      "left": -120,
+      "top": -80,
+      "left": 0,
       "attrs": { "value": "0" }
     },
     {
       "type": "wokwi-potentiometer",
       "id": "levelPot",
       "top": 20,
-      "left": -120,
+      "left": 0,
       "attrs": { "value": "0" }
     },
     {
       "type": "wokwi-potentiometer",
       "id": "turbidityPot",
-      "top": 150,
-      "left": -120,
+      "top": 120,
+      "left": 0,
       "attrs": { "value": "0" }
     },
     {
       "type": "wokwi-led",
       "id": "greenLed",
-      "top": -80,
-      "left": 620,
+      "top": -40,
+      "left": 390,
       "attrs": { "color": "green", "label": "NORMAL" }
     },
     {
       "type": "wokwi-led",
       "id": "amberLed",
-      "top": 10,
-      "left": 620,
+      "top": 50,
+      "left": 390,
       "attrs": { "color": "yellow", "label": "WATCH" }
     },
     {
       "type": "wokwi-led",
       "id": "redLed",
-      "top": 100,
-      "left": 620,
+      "top": 140,
+      "left": 390,
       "attrs": { "color": "red", "label": "ALARM" }
     },
     {
       "type": "wokwi-resistor",
       "id": "rGreen",
-      "top": -55,
-      "left": 710,
+      "top": -15,
+      "left": 450,
       "rotate": 90,
       "attrs": { "value": "220" }
     },
     {
       "type": "wokwi-resistor",
       "id": "rAmber",
-      "top": 35,
-      "left": 710,
+      "top": 75,
+      "left": 450,
       "rotate": 90,
       "attrs": { "value": "220" }
     },
     {
       "type": "wokwi-resistor",
       "id": "rRed",
-      "top": 125,
-      "left": 710,
+      "top": 165,
+      "left": 450,
       "rotate": 90,
       "attrs": { "value": "220" }
     },
     {
       "type": "wokwi-buzzer",
       "id": "buzzer",
-      "top": 210,
-      "left": 620,
+      "top": 240,
+      "left": 390,
       "attrs": { "volume": "0.5" }
     }
   ],
