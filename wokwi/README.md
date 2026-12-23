@@ -24,7 +24,7 @@ Each potentiometer's SIG pin goes to its analog input; VCC goes to 5V and GND go
 ## Alerts
 
 - Green LED: normal.
-- Amber LED: watch the pit or filter. This turns on for a rising risk reading or heavy simulated rain.
+- Amber LED: watch the pit or filter. This turns on when a reading reaches its warning limit or simulated rain is heavy.
 - Red LED and buzzer: alarm when water level reaches 80% or turbidity reaches 50 NTU.
 
 The warning limits are demonstration values. Calibrate real sensors against the site and the sensor manufacturer's instructions before relying on alerts. The pots do not simulate actual rain, water depth, or water clarity.
