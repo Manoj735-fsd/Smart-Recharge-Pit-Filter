@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "author": "Manoj735-fsd",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-arduino-uno",
+      "id": "uno",
+      "top": 120,
+      "left": 360,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "rainPot",
+      "top": -110,
+      "left": -120,
+      "attrs": { "value": "0" }
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "levelPot",
+      "top": 20,
+      "left": -120,
+      "attrs": { "value": "0" }
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "turbidityPot",
+      "top": 150,
+      "left": -120,
+      "attrs": { "value": "0" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "greenLed",
+      "top": -80,
+      "left": 620,
+      "attrs": { "color": "green", "label": "NORMAL" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "amberLed",
+      "top": 10,
+      "left": 620,
+      "attrs": { "color": "yellow", "label": "WATCH" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "redLed",
+      "top": 100,
+      "left": 620,
+      "attrs": { "color": "red", "label": "ALARM" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "rGreen",
+      "top": -55,
+      "left": 710,
+      "rotate": 90,
+      "attrs": { "value": "220" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "rAmber",
+      "top": 35,
+      "left": 710,
+      "rotate": 90,
+      "attrs": { "value": "220" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "rRed",
+      "top": 125,
+      "left": 710,
+      "rotate": 90,
+      "attrs": { "value": "220" }
+    },
+    {
+      "type": "wokwi-buzzer",
+      "id": "buzzer",
+      "top": 210,
+      "left": 620,
+      "attrs": { "volume": "0.5" }
+    }
+  ],
+  "connections": [
+    [ "rainPot:GND", "uno:GND.1", "black", [] ],
+    [ "rainPot:SIG", "uno:A0", "green", [] ],
+    [ "rainPot:VCC", "uno:5V", "red", [] ],
+    [ "levelPot:GND", "uno:GND.1", "black", [] ],
+    [ "levelPot:SIG", "uno:A1", "green", [] ],
+    [ "levelPot:VCC", "uno:5V", "red", [] ],
+    [ "turbidityPot:GND", "uno:GND.1", "black", [] ],
+    [ "turbidityPot:SIG", "uno:A2", "green", [] ],
+    [ "turbidityPot:VCC", "uno:5V", "red", [] ],
+    [ "uno:8", "rGreen:1", "green", [] ],
+    [ "rGreen:2", "greenLed:A", "green", [] ],
+    [ "greenLed:C", "uno:GND.1", "black", [] ],
+    [ "uno:9", "rAmber:1", "orange", [] ],
+    [ "rAmber:2", "amberLed:A", "orange", [] ],
+    [ "amberLed:C", "uno:GND.1", "black", [] ],
+    [ "uno:10", "rRed:1", "red", [] ],
+    [ "rRed:2", "redLed:A", "red", [] ],
+    [ "redLed:C", "uno:GND.1", "black", [] ],
+    [ "uno:11", "buzzer:2", "green", [] ],
+    [ "buzzer:1", "uno:GND.1", "black", [] ]
+  ],
+  "dependencies": {}
+}
